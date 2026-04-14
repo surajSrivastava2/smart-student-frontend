@@ -48,7 +48,9 @@ button{
 button:hover{background:#555}
 
 /* DASHBOARD */
-#dashboard{display:none;}
+#dashboard{
+  display:none;
+}
 
 .sidebar{
   width:200px;
@@ -88,11 +90,16 @@ button:hover{background:#555}
 <!-- LOGIN -->
 <div id="auth">
   <div class="box">
-    <h2 id="title">Login</h2>
+    <h2 id="authTitle">Login</h2>
+
     <input id="user" placeholder="Username">
     <input id="pass" type="password" placeholder="Password">
-    <button onclick="handleAuth()">Continue</button>
-    <p onclick="toggle()" style="cursor:pointer;color:gray">Switch Login/Signup</p>
+
+    <button onclick="login()">Continue</button>
+
+    <p onclick="toggleAuth()" style="cursor:pointer;color:gray">
+      Switch Login/Signup
+    </p>
   </div>
 </div>
 
@@ -119,25 +126,23 @@ button:hover{background:#555}
 </div>
 
 </div>
-  <script>
+
+<script>
 let isLogin = true;
 
-// ✅ YOUR BACKEND URL
+// BACKEND URL
 const BASE_URL = "https://smartstudent-backend-q43h.onrender.com";
 
-// Toggle Login/Signup (same as before)
+// Toggle Login/Signup
 function toggleAuth() {
   isLogin = !isLogin;
   document.getElementById("authTitle").innerText = isLogin ? "Login" : "Signup";
-  document.querySelector(".toggle").innerText = isLogin
-    ? "Don't have an account? Signup"
-    : "Already have an account? Login";
 }
 
-// ✅ LOGIN / SIGNUP CONNECTED
+// LOGIN / SIGNUP
 async function login() {
-  let user = document.getElementById("username").value;
-  let pass = document.getElementById("password").value;
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
 
   if (!user || !pass) {
     alert("Enter credentials");
@@ -159,12 +164,10 @@ async function login() {
     });
 
     const data = await res.json();
-    console.log(data);
 
     if (res.ok) {
-      // ✅ SUCCESS → SHOW DASHBOARD
-      document.getElementById("auth").classList.add("hidden");
-      document.getElementById("dashboard").classList.remove("hidden");
+      document.getElementById("auth").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
     } else {
       alert(data.message || "Login failed");
     }
@@ -175,15 +178,13 @@ async function login() {
   }
 }
 
-// Logout (same)
+// LOGOUT
 function logout() {
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("auth").style.display = "flex";
 }
 
-// ✅ OPTIONAL: CONNECT BUTTONS TO BACKEND
-// (Only works if your backend routes exist)
-
+// API helper
 async function callAPI(endpoint, payload) {
   try {
     const res = await fetch(BASE_URL + endpoint, {
@@ -202,9 +203,16 @@ async function callAPI(endpoint, payload) {
   }
 }
 
-// 👉 You can manually connect buttons later like:
-// callAPI("/summarise", { text: "your text" });
-// callAPI("/quiz", { topic: "math" });
+// AI BUTTON ACTIONS (STUBS - NO UI CHANGE)
+function runAI(type){
+  alert("AI feature: " + type);
+}
+
+function sendRequest(){
+  let text = document.getElementById("inputBox").value;
+  alert(text);
+}
 </script>
 
-
+</body>
+</html>
