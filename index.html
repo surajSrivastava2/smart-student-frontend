@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Student Companion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0d0d0d;
+  color:white;
+}
+
+/* AUTH */
+#auth{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.box{
+  background:#111;
+  padding:20px;
+  border-radius:10px;
+  width:300px;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  background:#222;
+  border:none;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:#333;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover{background:#555}
+
+/* DASHBOARD */
+#dashboard{display:none;}
+
+.sidebar{
+  width:200px;
+  background:#111;
+  height:100vh;
+  float:left;
+  padding:10px;
+}
+
+.menu{
+  padding:10px;
+  margin:5px 0;
+  background:#222;
+  cursor:pointer;
+}
+
+.menu:hover{background:#444}
+
+.main{
+  margin-left:200px;
+  padding:20px;
+}
+
+.card{
+  background:#1a1a1a;
+  padding:15px;
+  margin:10px;
+  display:inline-block;
+  width:200px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="auth">
+  <div class="box">
+    <h2 id="title">Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="handleAuth()">Continue</button>
+    <p onclick="toggle()" style="cursor:pointer;color:gray">Switch Login/Signup</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<div class="sidebar">
+  <div class="menu">Dashboard</div>
+  <div class="menu" onclick="logout()">Logout</div>
+</div>
+
+<div class="main">
+  <h2>Welcome 👋</h2>
+
+  <div class="card" onclick="runAI('summarise')">Summariser</div>
+  <div class="card" onclick="runAI('quiz')">Quiz</div>
+  <div class="card" onclick="runAI('doubt')">Doubt</div>
+  <div class="card" onclick="runAI('plan')">Planner</div>
+
+  <textarea id="inputBox" placeholder="Enter your input here..."></textarea>
+  <button onclick="sendRequest()">Submit</button>
+
+  <h3 id="output"></h3>
+</div>
+
+</div>
+  <script>
+let isLogin = true;
+
+// ✅ YOUR BACKEND URL
+const BASE_URL = "https://smartstudent-backend-q43h.onrender.com";
+
+// Toggle Login/Signup (same as before)
+function toggleAuth() {
+  isLogin = !isLogin;
+  document.getElementById("authTitle").innerText = isLogin ? "Login" : "Signup";
+  document.querySelector(".toggle").innerText = isLogin
+    ? "Don't have an account? Signup"
+    : "Already have an account? Login";
+}
+
+// ✅ LOGIN / SIGNUP CONNECTED
+async function login() {
+  let user = document.getElementById("username").value;
+  let pass = document.getElementById("password").value;
+
+  if (!user || !pass) {
+    alert("Enter credentials");
+    return;
+  }
+
+  const endpoint = isLogin ? "/login" : "/signup";
+
+  try {
+    const res = await fetch(BASE_URL + endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: user,
+        password: pass
+      })
+    });
+
+    const data = await res.json();
+    console.log(data);
+
+    if (res.ok) {
+      // ✅ SUCCESS → SHOW DASHBOARD
+      document.getElementById("auth").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+    } else {
+      alert(data.message || "Login failed");
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("Server not responding");
+  }
+}
+
+// Logout (same)
+function logout() {
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+}
+
+// ✅ OPTIONAL: CONNECT BUTTONS TO BACKEND
+// (Only works if your backend routes exist)
+
+async function callAPI(endpoint, payload) {
+  try {
+    const res = await fetch(BASE_URL + endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    alert(JSON.stringify(data, null, 2));
+
+  } catch (err) {
+    alert("API error");
+  }
+}
+
+// 👉 You can manually connect buttons later like:
+// callAPI("/summarise", { text: "your text" });
+// callAPI("/quiz", { topic: "math" });
+</script>
+
+
