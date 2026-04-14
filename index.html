@@ -87,12 +87,12 @@ button:hover{background:#555}
 
 <body>
 
-<!-- LOGIN -->
+<!-- AUTH -->
 <div id="auth">
   <div class="box">
     <h2 id="authTitle">Login</h2>
 
-    <input id="user" placeholder="Username">
+    <input id="user" placeholder="Username / Email">
     <input id="pass" type="password" placeholder="Password">
 
     <button onclick="login()">Continue</button>
@@ -114,10 +114,10 @@ button:hover{background:#555}
 <div class="main">
   <h2>Welcome 👋</h2>
 
-  <div class="card" onclick="runAI('summarise')">Summariser</div>
-  <div class="card" onclick="runAI('quiz')">Quiz</div>
-  <div class="card" onclick="runAI('doubt')">Doubt</div>
-  <div class="card" onclick="runAI('plan')">Planner</div>
+  <div class="card" onclick="runAI()">Summariser</div>
+  <div class="card" onclick="runAI()">Quiz</div>
+  <div class="card" onclick="runAI()">Doubt</div>
+  <div class="card" onclick="runAI()">Planner</div>
 
   <textarea id="inputBox" placeholder="Enter your input here..."></textarea>
   <button onclick="sendRequest()">Submit</button>
@@ -133,13 +133,14 @@ let isLogin = true;
 // BACKEND URL
 const BASE_URL = "https://smartstudent-backend-q43h.onrender.com";
 
-// Toggle Login/Signup
+/* TOGGLE LOGIN / SIGNUP */
 function toggleAuth() {
   isLogin = !isLogin;
-  document.getElementById("authTitle").innerText = isLogin ? "Login" : "Signup";
+  document.getElementById("authTitle").innerText =
+    isLogin ? "Login" : "Signup";
 }
 
-// LOGIN / SIGNUP
+/* LOGIN + SIGNUP (FIXED) */
 async function login() {
   let user = document.getElementById("user").value;
   let pass = document.getElementById("pass").value;
@@ -149,7 +150,13 @@ async function login() {
     return;
   }
 
-  const endpoint = isLogin ? "/login" : "/signup";
+  const endpoint = isLogin
+    ? "/api/auth/login"
+    : "/api/auth/register";
+
+  const payload = isLogin
+    ? { email: user, password: pass }
+    : { name: user, email: user, password: pass };
 
   try {
     const res = await fetch(BASE_URL + endpoint, {
@@ -157,10 +164,7 @@ async function login() {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        username: user,
-        password: pass
-      })
+      body: JSON.stringify(payload)
     });
 
     const data = await res.json();
@@ -178,39 +182,48 @@ async function login() {
   }
 }
 
-// LOGOUT
+/* LOGOUT */
 function logout() {
   document.getElementById("dashboard").style.display = "none";
   document.getElementById("auth").style.display = "flex";
 }
 
-// API helper
-async function callAPI(endpoint, payload) {
+/* AI CALL (FIXED) */
+async function runAI() {
+  const text = document.getElementById("inputBox").value;
+
+  if (!text) {
+    alert("Enter text");
+    return;
+  }
+
   try {
-    const res = await fetch(BASE_URL + endpoint, {
+    const res = await fetch(BASE_URL + "/api/chat/ask", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        question: text
+      })
     });
 
     const data = await res.json();
-    alert(JSON.stringify(data, null, 2));
+
+    if (res.ok) {
+      document.getElementById("output").innerText = data.answer;
+    } else {
+      document.getElementById("output").innerText = "AI Error";
+    }
 
   } catch (err) {
-    alert("API error");
+    document.getElementById("output").innerText = "Server Error";
   }
 }
 
-// AI BUTTON ACTIONS (STUBS - NO UI CHANGE)
-function runAI(type){
-  alert("AI feature: " + type);
-}
-
-function sendRequest(){
-  let text = document.getElementById("inputBox").value;
-  alert(text);
+/* SUBMIT BUTTON */
+function sendRequest() {
+  runAI();
 }
 </script>
 
